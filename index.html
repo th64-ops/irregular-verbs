@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b5ea7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="不規則動詞">
+<title>不規則動詞 101</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f4f6fa; --card:#fff; --ink:#1d2433; --sub:#6b7488; --line:#dde2ec;
+  --main:#2b5ea7; --main-l:#e6eefb; --ok:#1f8a4c; --ok-l:#e3f5ea; --ng:#c8352f; --ng-l:#fbe7e6;
+  --past:#b0571a; --pp:#6b3fa0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:"Meiryo","メイリオ","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",sans-serif;
+  font-size:16px;line-height:1.5}
+.en{font-family:"Segoe UI","Helvetica Neue",Arial,"Meiryo",sans-serif;letter-spacing:.01em}
+header{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;
+  padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+header h1{font-size:17px;margin:0;display:flex;justify-content:space-between;align-items:center}
+header .prog{font-size:13px;font-weight:normal;opacity:.95}
+.bar{height:6px;background:rgba(255,255,255,.3);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 84px);max-width:640px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);
+  display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 0 7px;font:inherit;font-size:11px;color:var(--sub)}
+nav button .ic{display:block;font-size:21px;line-height:1.2}
+nav button.on{color:var(--main);font-weight:bold}
+.panel{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.lbl{font-size:12px;color:var(--sub);margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--main);border-color:var(--main);color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:13px 14px;font:inherit;font-size:16px;font-weight:bold;background:var(--main);color:#fff;flex:1;min-width:0}
+.btn.sub{background:var(--main-l);color:var(--main)}
+.btn.ok{background:var(--ok)} .btn.ng{background:var(--ng)}
+.btn:disabled{opacity:.45}
+.small{font-size:12px;color:var(--sub)}
+input[type=number]{width:64px;padding:6px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px;text-align:center}
+.hidden{display:none!important}
+.count{font-size:13px;color:var(--sub);margin-top:8px}
+
+/* 一覧 */
+table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+th{font-size:11px;color:var(--sub);font-weight:normal;text-align:left;padding:4px 4px;border-bottom:1px solid var(--line)}
+td{padding:8px 4px;border-bottom:1px dashed var(--line);vertical-align:middle}
+th:nth-child(1),td.no{width:24px} th:nth-child(2){width:31%}
+td.no{color:var(--sub);font-size:11px;text-align:right;padding-right:5px}
+td.mean{font-size:12px;color:#444;line-height:1.35}
+td.w{font-size:15px;overflow-wrap:anywhere}
+td.w.p{color:var(--past)} td.w.pp{color:var(--pp)}
+td.cover{background:#e9edf4;color:transparent!important;border-radius:6px;cursor:pointer;position:relative}
+td.cover::after{content:"タップ";position:absolute;left:0;right:0;text-align:center;color:#a3acbd;font-size:11px;top:50%;transform:translateY(-50%)}
+tr.weak td.no{color:var(--ng);font-weight:bold}
+.spk{border:0;background:none;font-size:13px;padding:0 0 0 2px;vertical-align:middle}
+td.cover .spk{visibility:hidden}
+.tag{display:inline-block;font-size:10px;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:middle;background:#eef1f6;color:var(--sub)}
+
+/* カード */
+.flash{min-height:260px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  background:#fff;border-radius:18px;padding:20px 14px;box-shadow:0 2px 8px rgba(0,0,0,.08);user-select:none;cursor:pointer}
+.flash .num{font-size:12px;color:var(--sub)}
+.flash .mean{font-size:20px;margin:6px 0}
+.flash .base{font-size:34px;font-weight:bold}
+.flash .ans{margin-top:14px;font-size:26px;line-height:1.6}
+.flash .ans .p{color:var(--past)} .flash .ans .pp{color:var(--pp)}
+.flash .hint{font-size:12px;color:#a3acbd;margin-top:14px}
+.arrow{color:#c4cad6;margin:0 6px}
+
+/* テスト */
+.q .mean{font-size:19px;text-align:center}
+.q .base{font-size:30px;font-weight:bold;text-align:center;margin:2px 0 10px}
+.field{margin:10px 0}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:4px}
+.field label.p{color:var(--past)} .field label.pp{color:var(--pp)}
+.field input{width:100%;padding:12px;font-size:22px;border:2px solid var(--line);border-radius:12px;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;background:#fff}
+.field input:focus{outline:none;border-color:var(--main)}
+.field input.ok{border-color:var(--ok);background:var(--ok-l)}
+.field input.ng{border-color:var(--ng);background:var(--ng-l)}
+.fix{font-size:15px;margin-top:4px;color:var(--ng)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;font-size:19px;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+.choice.sel{border-color:var(--main);background:var(--main-l)}
+.choice.ok{border-color:var(--ok);background:var(--ok-l)}
+.choice.ng{border-color:var(--ng);background:var(--ng-l)}
+.judge{text-align:center;font-size:22px;font-weight:bold;margin:8px 0}
+.judge.ok{color:var(--ok)} .judge.ng{color:var(--ng)}
+.qhead{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:6px}
+.score{font-size:44px;font-weight:bold;text-align:center;color:var(--main)}
+.list-mini div{padding:6px 0;border-bottom:1px dashed var(--line)}
+
+/* QR */
+#qr{display:flex;justify-content:center;padding:10px}
+#qr img,#qr svg{width:220px;height:220px}
+.url{word-break:break-all;font-size:12px;text-align:center;color:var(--sub)}
+ol.howto{padding-left:20px;margin:6px 0;font-size:14px}
+ol.howto li{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>不規則動詞 101</span><span class="prog" id="hdrProg"></span></h1>
+  <div class="bar"><i id="hdrBar"></i></div>
+</header>
+
+<main>
+  <!-- 範囲（共通） -->
+  <section class="panel" id="rangePanel">
+    <div class="lbl">範囲</div>
+    <div class="chips" id="rangeChips"></div>
+    <div class="row" style="margin-top:8px">
+      <span class="small">番号</span>
+      <input type="number" id="from" min="1" max="101" inputmode="numeric">
+      <span class="small">〜</span>
+      <input type="number" id="to" min="1" max="101" inputmode="numeric">
+    </div>
+    <div class="lbl" style="margin-top:10px">変化のかたち</div>
+    <div class="chips" id="patChips"></div>
+    <div class="count" id="rangeCount"></div>
+  </section>
+
+  <!-- 一覧 -->
+  <section id="v-list" class="view">
+    <div class="panel">
+      <div class="lbl">かくす（赤シートのように使えます。タップで1つずつ見られます）</div>
+      <div class="chips" id="hideChips"></div>
+    </div>
+    <div class="panel" style="padding:6px 8px">
+      <table>
+        <thead><tr><th></th><th>意味</th><th>原形</th><th>過去形</th><th>過去分詞</th></tr></thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- カード -->
+  <section id="v-card" class="view hidden">
+    <div class="panel">
+      <div class="lbl">表に出すもの</div>
+      <div class="chips" id="cardModeChips"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="chip" id="cardShuffle">🔀 まぜる</button>
+        <span class="small" id="cardPos"></span>
+      </div>
+    </div>
+    <div class="flash" id="flash"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ng" id="cardNg">まだ</button>
+      <button class="btn ok" id="cardOk">覚えた</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn sub" id="cardPrev">← もどる</button>
+      <button class="btn sub" id="cardSpeak">🔊 読む</button>
+    </div>
+  </section>
+
+  <!-- テスト -->
+  <section id="v-test" class="view hidden">
+    <div id="testSetup">
+      <div class="panel">
+        <div class="lbl">答え方</div>
+        <div class="chips" id="tModeChips"></div>
+        <div class="lbl" style="margin-top:10px">問題に出すもの</div>
+        <div class="chips" id="tAskChips"></div>
+        <div class="lbl" style="margin-top:10px">問題の数</div>
+        <div class="chips" id="tNumChips"></div>
+      </div>
+      <button class="btn" id="tStart">テストを始める</button>
+      <p class="small" style="margin-top:10px">続けて2回正解すると「苦手」から外れます。</p>
+    </div>
+    <div id="testRun" class="hidden"></div>
+  </section>
+
+  <!-- 苦手 -->
+  <section id="v-weak" class="view hidden">
+    <div class="panel">
+      <div class="lbl">苦手な動詞（まちがえた、または「まだ」にしたもの）</div>
+      <div id="weakList"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="weakTest">苦手だけテスト</button>
+      <button class="btn sub" id="weakCard">苦手だけカード</button>
+    </div>
+  </section>
+
+  <!-- 設定・QR -->
+  <section id="v-set" class="view hidden">
+    <div class="panel">
+      <div class="lbl">このアプリのQRコード（スマホのカメラで読み取り）</div>
+      <div id="qr"></div>
+      <div class="url" id="qrUrl"></div>
+    </div>
+    <div class="panel">
+      <div class="lbl">ホーム画面に入れる</div>
+      <ol class="howto">
+        <li><b>iPhone</b>：Safariで開く → 共有ボタン（□↑）→「ホーム画面に追加」</li>
+        <li><b>Android</b>：Chromeで開く → 右上︙ →「ホーム画面に追加」または「アプリをインストール」</li>
+      </ol>
+      <p class="small">一度開けば、電波がなくても使えます。記録はこの端末の中だけに保存されます。</p>
+    </div>
+    <div class="panel">
+      <div class="lbl">読み上げの速さ</div>
+      <div class="chips" id="rateChips"></div>
+    </div>
+    <div class="panel">
+      <div class="lbl">記録</div>
+      <div id="statSummary" class="small" style="margin-bottom:8px"></div>
+      <button class="btn ng" id="resetAll" style="width:100%">記録をすべて消す</button>
+    </div>
+    <p class="small">中2英語プリント「動詞の不規則変化」1〜101。プリントの誤記2か所を直しています（29 forgotten、53 meant）。入力テストでは別のつづり（burned、smelled、gotten/got など）も正解にしています。</p>
+  </section>
+</main>
+
+<nav id="tabs">
+  <button data-v="list" class="on"><span class="ic">📋</span>一覧</button>
+  <button data-v="card"><span class="ic">🃏</span>カード</button>
+  <button data-v="test"><span class="ic">✏️</span>テスト</button>
+  <button data-v="weak"><span class="ic">⭐</span>苦手</button>
+  <button data-v="set"><span class="ic">⚙️</span>QR・設定</button>
+</nav>
+
+<script src="data.js"></script>
+<script src="qrcode.js"></script>
+<script>
+"use strict";
+// ---------- データ整形 ----------
+const V = VERBS.map(a => ({no:a[0], mean:a[1], b:a[2], p:a[3], pp:a[4], alt:a[5]||{}}));
+function pat(v){
+  if(v.no===1) return "ABC";
+  if(v.b===v.p && v.p===v.pp) return "AAA";
+  if(v.p===v.pp) return "ABB";
+  if(v.b===v.pp) return "ABA";
+  return "ABC";
+}
+V.forEach(v => v.pat = pat(v));
+const PAT_LABEL = {AAA:"AAA 全部同じ", ABB:"ABB 過去＝過去分詞", ABC:"ABC 全部ちがう", ABA:"ABA 原形＝過去分詞"};
+
+// ---------- 保存 ----------
+const KEY = "irrverb101_v1";
+let S = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.st) return s; }catch(e){}
+  return {st:{}, set:{range:"all", from:1, to:101, pat:"all", hide:[], cardMode:"base", tMode:"input", tAsk:"base", tNum:10, rate:0.85}};
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function st(no){ return S.st[no] || (S.st[no] = {c:0, w:0, s:0, f:0, m:0}); }
+function isWeak(no){ const x = S.st[no]; return !!x && ((x.w>0 && x.s<2) || x.f===1); }
+function isMastered(no){ const x = S.st[no]; return !!x && (x.m===1 || x.s>=2) && !isWeak(no); }
+
+// ---------- 範囲 ----------
+const RANGES = [["all","全部",1,101],["r1","1〜25",1,25],["r2","26〜50",26,50],["r3","51〜75",51,75],["r4","76〜101",76,101],["weak","苦手だけ",1,101]];
+function filtered(){
+  const s = S.set;
+  return V.filter(v => v.no>=s.from && v.no<=s.to
+    && (s.pat==="all" || v.pat===s.pat)
+    && (s.range!=="weak" || isWeak(v.no)));
+}
+function chips(el, items, cur, onPick){
+  el.innerHTML = "";
+  items.forEach(([val,label]) => {
+    const b = document.createElement("button");
+    b.className = "chip" + ((Array.isArray(cur) ? cur.includes(val) : cur===val) ? " on" : "");
+    b.textContent = label;
+    b.onclick = () => onPick(val);
+    el.appendChild(b);
+  });
+}
+const $ = id => document.getElementById(id);
+function renderRange(){
+  const s = S.set;
+  chips($("rangeChips"), RANGES.map(r=>[r[0],r[1]]), s.range, val => {
+    const r = RANGES.find(x=>x[0]===val); s.range = val; s.from = r[2]; s.to = r[3]; save(); refresh();
+  });
+  chips($("patChips"), [["all","すべて"],...Object.entries(PAT_LABEL)], s.pat, val => { s.pat = val; save(); refresh(); });
+  $("from").value = s.from; $("to").value = s.to;
+  const n = filtered().length;
+  $("rangeCount").textContent = n + " 語" + (n===0 ? "（この範囲にはありません）" : "");
+}
+function onNum(){
+  let f = parseInt($("from").value,10), t = parseInt($("to").value,10);
+  if(isNaN(f)||isNaN(t)) return;
+  f = Math.max(1,Math.min(101,f)); t = Math.max(1,Math.min(101,t)); if(f>t) [f,t]=[t,f];
+  S.set.from = f; S.set.to = t; S.set.range = (RANGES.find(r=>r[2]===f&&r[3]===t&&r[0]!=="weak")||["custom"])[0];
+  save(); refresh();
+}
+$("from").addEventListener("change", onNum); $("to").addEventListener("change", onNum);
+
+// ---------- 読み上げ ----------
+let enVoice = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices();
+  enVoice = vs.find(v=>/en-US/i.test(v.lang) && /Samantha|Google US|Aria|Jenny/i.test(v.name)) || vs.find(v=>/en-US/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang)) || null;
+}
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(v){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance([v.b, v.p.replace("/"," , "), v.pp].join(" ,  "));
+  u.lang = "en-US"; if(enVoice) u.voice = enVoice; u.rate = S.set.rate || 0.85;
+  speechSynthesis.speak(u);
+}
+
+// ---------- ヘッダー ----------
+function renderHeader(){
+  const m = V.filter(v=>isMastered(v.no)).length;
+  $("hdrProg").textContent = "覚えた " + m + " / 101";
+  $("hdrBar").style.width = (m/101*100) + "%";
+}
+
+// ---------- 一覧 ----------
+const HIDE = [["mean","意味"],["b","原形"],["p","過去形"],["pp","過去分詞"]];
+function renderList(){
+  chips($("hideChips"), HIDE, S.set.hide, val => {
+    const h = S.set.hide; const i = h.indexOf(val); if(i>=0) h.splice(i,1); else h.push(val); save(); renderList();
+  });
+  const body = $("listBody"); body.innerHTML = "";
+  filtered().forEach(v => {
+    const tr = document.createElement("tr");
+    if(isWeak(v.no)) tr.className = "weak";
+    const cell = (key, cls, text) => {
+      const td = document.createElement("td");
+      td.className = cls; td.textContent = text;
+      if(S.set.hide.includes(key)){ td.classList.add("cover"); td.onclick = () => td.classList.remove("cover"); }
+      return td;
+    };
+    const no = document.createElement("td"); no.className="no"; no.textContent = v.no; tr.appendChild(no);
+    tr.appendChild(cell("mean","mean",v.mean));
+    const tb = cell("b","w en",v.b);
+    const sp = document.createElement("button"); sp.className="spk"; sp.textContent="🔊"; sp.setAttribute("aria-label","読む");
+    sp.onclick = e => { e.stopPropagation(); speak(v); };
+    tr.appendChild(tb);
+    tr.appendChild(cell("p","w p en",v.p));
+    const tpp = cell("pp","w pp en",v.pp); tr.appendChild(tpp);
+    tb.appendChild(sp);
+    body.appendChild(tr);
+  });
+}
+
+// ---------- カード ----------
+let deck = [], di = 0, flipped = false;
+function buildDeck(shuffle){
+  deck = filtered().slice(); if(shuffle) shuffleArr(deck); di = 0; flipped = false;
+}
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function renderCard(){
+  chips($("cardModeChips"), [["base","原形"],["mean","意味"],["both","意味＋原形"]], S.set.cardMode, val => { S.set.cardMode = val; save(); flipped=false; renderCard(); });
+  const f = $("flash");
+  if(!deck.length){ f.innerHTML = '<div class="small">この範囲に動詞がありません</div>'; $("cardPos").textContent=""; return; }
+  if(di>=deck.length){
+    f.innerHTML = '<div style="font-size:22px;font-weight:bold">ひと通り終わり！</div><div class="hint">タップでもう一周（まぜて）</div>';
+    f.onclick = () => { buildDeck(true); renderCard(); };
+    $("cardPos").textContent = deck.length + " / " + deck.length; return;
+  }
+  const v = deck[di], m = S.set.cardMode;
+  $("cardPos").textContent = (di+1) + " / " + deck.length;
+  const showMean = m!=="base" || flipped, showBase = m!=="mean" || flipped;
+  f.innerHTML =
+    '<div class="num">No.' + v.no + (isWeak(v.no)?' <span class="tag" style="background:#fbe7e6;color:#c8352f">苦手</span>':'') + '</div>' +
+    (showMean ? '<div class="mean">' + v.mean + '</div>' : '') +
+    (showBase ? '<div class="base en">' + v.b + '</div>' : '') +
+    (flipped
+      ? '<div class="ans en"><span class="p">' + v.p + '</span><span class="arrow">→</span><span class="pp">' + v.pp + '</span></div><div class="small">' + PAT_LABEL[v.pat] + '</div>'
+      : '<div class="hint">過去形・過去分詞を言ってから、タップ</div>');
+  f.onclick = () => { flipped = !flipped; renderCard(); if(flipped) speak(v); };
+}
+$("cardOk").onclick = () => { if(di<deck.length){ const x = st(deck[di].no); x.m = 1; x.f = 0; if(x.w>0 && x.s<2) x.s = 2; save(); di++; flipped=false; renderCard(); renderHeader(); } };
+$("cardNg").onclick = () => { if(di<deck.length){ const x = st(deck[di].no); x.f = 1; x.m = 0; save(); di++; flipped=false; renderCard(); renderHeader(); } };
+$("cardPrev").onclick = () => { if(di>0){ di--; flipped=false; renderCard(); } };
+$("cardSpeak").onclick = () => { if(deck[di]) speak(deck[di]); };
+$("cardShuffle").onclick = () => { buildDeck(true); renderCard(); };
+
+// ---------- テスト ----------
+const norm = s => s.toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g," ").trim();
+function okSet(v, key){
+  const base = key==="p" ? v.p : key==="pp" ? v.pp : v.b;
+  const list = [base, ...((v.alt||{})[key]||[])];
+  return list.map(norm);
+}
+function regEd(w){
+  if(/e$/.test(w)) return w+"d";
+  if(/[^aeiou]y$/.test(w)) return w.slice(0,-1)+"ied";
+  return w+"ed";
+}
+function distractors(v, key){
+  const correct = okSet(v, key), out = new Set();
+  const cand = [v.b, v.p.split("/")[0], v.pp, regEd(v.b), key==="pp" ? v.p.split("/")[0]+"en" : v.pp,
+                key==="pp" ? regEd(v.b) : v.b+"en"];
+  if(v.p===v.pp) cand.push(key==="p" ? v.b+"en" : v.p.split("/")[0]+"ed");
+  shuffleArr(cand).forEach(c => { if(!correct.includes(norm(c)) && c!==v.p) out.add(c); });
+  let tries = 0;
+  while(out.size<3 && tries<50){
+    const o = V[Math.floor(Math.random()*V.length)]; const c = key==="p" ? o.p : o.pp;
+    if(!correct.includes(norm(c)) && c!==v.p) out.add(c); tries++;
+  }
+  return [...out].slice(0,3);
+}
+let T = null;
+function renderTestSetup(){
+  chips($("tModeChips"), [["input","入力して答える"],["choice","4択"]], S.set.tMode, val => { S.set.tMode = val; save(); renderTestSetup(); });
+  chips($("tAskChips"), [["base","原形を見て"],["mean","意味だけ見て（原形も書く）"]], S.set.tAsk, val => { S.set.tAsk = val; save(); renderTestSetup(); });
+  if(S.set.tMode==="choice" && S.set.tAsk==="mean"){ S.set.tAsk="base"; save(); return renderTestSetup(); }
+  $("tAskChips").children[1].disabled = S.set.tMode==="choice";
+  $("tAskChips").children[1].style.opacity = S.set.tMode==="choice" ? .4 : 1;
+  chips($("tNumChips"), [[10,"10問"],[20,"20問"],[0,"範囲すべて"]], S.set.tNum, val => { S.set.tNum = val; save(); renderTestSetup(); });
+  $("tStart").disabled = filtered().length===0;
+}
+function startTest(list){
+  let pool = shuffleArr((list || filtered()).slice());
+  if(!list && S.set.tNum>0) pool = pool.slice(0, S.set.tNum);
+  if(!pool.length) return;
+  T = {q:pool, i:0, right:0, wrong:[], answered:false};
+  $("testSetup").classList.add("hidden"); $("testRun").classList.remove("hidden");
+  $("rangePanel").classList.add("hidden");
+  renderQ();
+}
+function record(v, ok){
+  const x = st(v.no);
+  if(ok){ x.c++; x.s++; if(x.s>=2) x.f = 0; } else { x.w++; x.s = 0; x.m = 0; }
+  save(); renderHeader();
+}
+function renderQ(){
+  const box = $("testRun"); const v = T.q[T.i]; T.answered = false;
+  const head = '<div class="qhead"><span>' + (T.i+1) + ' / ' + T.q.length + '</span><span>正解 ' + T.right + '</span><button class="chip" id="tQuit">やめる</button></div>';
+  const askMean = S.set.tAsk==="mean";
+  let html = head + '<div class="panel q"><div class="mean">' + v.mean + '</div>' +
+    (askMean ? '' : '<div class="base en">' + v.b + '</div>');
+  if(S.set.tMode==="input"){
+    const f = (k,lab,cls) => '<div class="field"><label class="'+cls+'">'+lab+'</label><input id="in_'+k+'" class="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><div class="fix" id="fx_'+k+'"></div></div>';
+    if(askMean) html += f("b","原形","");
+    html += f("p","過去形","p") + f("pp","過去分詞","pp") + '</div>';
+    html += '<div class="judge" id="judge"></div><div class="row"><button class="btn sub" id="tGive">わからない</button><button class="btn" id="tGo">答え合わせ</button></div>';
+    box.innerHTML = html;
+    const keys = askMean ? ["b","p","pp"] : ["p","pp"];
+    keys.forEach((k,idx) => {
+      const el = $("in_"+k);
+      el.addEventListener("keydown", e => {
+        if(e.key==="Enter"){ e.preventDefault(); if(T.answered) next(); else if(idx<keys.length-1) $("in_"+keys[idx+1]).focus(); else check(); }
+      });
+      if(idx===keys.length-1) el.setAttribute("enterkeyhint","done");
+    });
+    setTimeout(()=>{ const el=$("in_"+keys[0]); if(el) el.focus(); }, 50);
+    const check = (give) => {
+      if(T.answered){ next(); return; }
+      T.answered = true; let all = true;
+      keys.forEach(k => {
+        const el = $("in_"+k), ok = !give && okSet(v,k).includes(norm(el.value));
+        el.classList.add(ok?"ok":"ng"); el.readOnly = true;
+        if(!ok){ all = false; $("fx_"+k).textContent = "正しくは " + (k==="b"?v.b:k==="p"?v.p:v.pp); }
+      });
+      finish(v, all);
+    };
+    $("tGo").onclick = () => check(false);
+    $("tGive").onclick = () => { if(!T.answered) check(true); else next(); };
+  } else {
+    const opt = (k) => shuffleArr([ (k==="p"?v.p:v.pp), ...distractors(v,k) ]);
+    const op = opt("p"), opp = opt("pp");
+    html += '<div class="field"><label class="p">過去形は？</label><div class="choices" id="ch_p">' + op.map(o=>'<button class="choice en" data-v="'+o+'">'+o+'</button>').join("") + '</div></div>';
+    html += '<div class="field"><label class="pp">過去分詞は？</label><div class="choices" id="ch_pp">' + opp.map(o=>'<button class="choice en" data-v="'+o+'">'+o+'</button>').join("") + '</div></div></div>';
+    html += '<div class="judge" id="judge"></div><div class="row"><button class="btn" id="tGo" disabled>答え合わせ</button></div>';
+    box.innerHTML = html;
+    const pick = {p:null, pp:null};
+    ["p","pp"].forEach(k => {
+      $("ch_"+k).querySelectorAll(".choice").forEach(b => b.onclick = () => {
+        if(T.answered) return;
+        $("ch_"+k).querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));
+        b.classList.add("sel"); pick[k] = b.dataset.v;
+        $("tGo").disabled = !(pick.p && pick.pp);
+      });
+    });
+    $("tGo").onclick = () => {
+      if(T.answered){ next(); return; }
+      T.answered = true; let all = true;
+      ["p","pp"].forEach(k => {
+        const right = k==="p"?v.p:v.pp;
+        $("ch_"+k).querySelectorAll(".choice").forEach(b => {
+          if(b.dataset.v===right) b.classList.add("ok");
+          else if(b.dataset.v===pick[k]) b.classList.add("ng");
+        });
+        if(pick[k]!==right) all = false;
+      });
+      finish(v, all);
+    };
+  }
+  $("tQuit").onclick = endTest;
+}
+function finish(v, ok){
+  record(v, ok);
+  if(ok) T.right++; else T.wrong.push(v);
+  const j = $("judge"); j.className = "judge " + (ok?"ok":"ng");
+  j.innerHTML = (ok ? "⭕ 正解！" : "❌ ざんねん") + '<div class="en" style="font-size:17px;color:#1d2433;font-weight:normal;margin-top:4px">' + v.b + ' – <span style="color:var(--past)">' + v.p + '</span> – <span style="color:var(--pp)">' + v.pp + '</span></div>';
+  speak(v);
+  const go = $("tGo"); go.disabled = false; go.textContent = T.i+1<T.q.length ? "次へ →" : "結果を見る";
+  const give = $("tGive"); if(give) give.classList.add("hidden");
+  go.focus({preventScroll:true});
+}
+function next(){ T.i++; if(T.i>=T.q.length) showResult(); else renderQ(); }
+function showResult(){
+  const box = $("testRun"), n = T.q.length, pct = Math.round(T.right/n*100);
+  const msg = pct===100 ? "全問正解！すごい！🎉" : pct>=80 ? "よくできました！" : pct>=50 ? "あと少し！まちがえた所をもう一度。" : "まちがえた所をカードで見直そう。";
+  box.innerHTML = '<div class="panel"><div class="score">' + T.right + ' / ' + n + '</div><p style="text-align:center;margin:4px 0 0">' + msg + '</p></div>' +
+    (T.wrong.length ? '<div class="panel"><div class="lbl">まちがえた動詞</div><div class="list-mini en">' +
+      T.wrong.map(v => '<div><span class="small">' + v.no + '</span> ' + v.b + ' – <span style="color:var(--past)">' + v.p + '</span> – <span style="color:var(--pp)">' + v.pp + '</span> <span class="small">' + v.mean + '</span></div>').join("") + '</div></div>' : '') +
+    '<div class="row">' + (T.wrong.length ? '<button class="btn ng" id="tRetry">まちがえたのをもう一度</button>' : '') + '<button class="btn sub" id="tBack">もどる</button></div>';
+  const wrong = T.wrong.slice();
+  if($("tRetry")) $("tRetry").onclick = () => startTest(wrong);
+  $("tBack").onclick = endTest;
+}
+function endTest(){
+  T = null; $("testRun").classList.add("hidden"); $("testRun").innerHTML = "";
+  $("testSetup").classList.remove("hidden"); $("rangePanel").classList.remove("hidden");
+  renderTestSetup();
+}
+$("tStart").onclick = () => startTest();
+
+// ---------- 苦手 ----------
+function renderWeak(){
+  const w = V.filter(v=>isWeak(v.no)).sort((a,b)=>st(b.no).w-st(a.no).w);
+  $("weakList").innerHTML = w.length
+    ? '<div class="list-mini en">' + w.map(v => '<div><span class="small">' + v.no + '</span> ' + v.b + ' – <span style="color:var(--past)">' + v.p + '</span> – <span style="color:var(--pp)">' + v.pp + '</span> <span class="small">' + v.mean + (st(v.no).w ? '・×' + st(v.no).w : '') + '</span></div>').join("") + '</div>'
+    : '<p class="small">まだありません。テストやカードで「まだ」にした動詞がここに集まります。</p>';
+  $("weakTest").disabled = $("weakCard").disabled = !w.length;
+}
+$("weakTest").onclick = () => { S.set.range="weak"; S.set.from=1; S.set.to=101; S.set.pat="all"; save(); go("test"); startTest(); };
+$("weakCard").onclick = () => { S.set.range="weak"; S.set.from=1; S.set.to=101; S.set.pat="all"; save(); go("card"); };
+
+// ---------- 設定・QR ----------
+function appUrl(){ return location.href.split("#")[0].split("?")[0].replace(/index\.html$/,""); }
+function renderSet(){
+  const url = appUrl();
+  try{
+    const q = qrcode(0, "M"); q.addData(url); q.make();
+    $("qr").innerHTML = q.createSvgTag({cellSize:6, margin:3, scalable:true});
+  }catch(e){ $("qr").textContent = "QRコードを作れませんでした"; }
+  $("qrUrl").textContent = url;
+  chips($("rateChips"), [[0.7,"ゆっくり"],[0.85,"ふつう"],[1.0,"はやい"]], S.set.rate, val => { S.set.rate = val; save(); renderSet(); });
+  const tried = V.filter(v=>S.st[v.no] && (S.st[v.no].c+S.st[v.no].w)>0).length;
+  const tc = V.reduce((a,v)=>a+(S.st[v.no]?S.st[v.no].c:0),0), tw = V.reduce((a,v)=>a+(S.st[v.no]?S.st[v.no].w:0),0);
+  $("statSummary").textContent = "テストした動詞 " + tried + " 語／正解 " + tc + " 回・まちがい " + tw + " 回／苦手 " + V.filter(v=>isWeak(v.no)).length + " 語";
+}
+$("resetAll").onclick = () => {
+  if(confirm("覚えた・苦手などの記録をすべて消します。よいですか？")){ S.st = {}; save(); refresh(); }
+};
+
+// ---------- 画面切り替え ----------
+let cur = "list";
+function go(v){
+  cur = v;
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("hidden", s.id!=="v-"+v));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v===v));
+  if(v!=="test" && T) endTest();
+  $("rangePanel").classList.toggle("hidden", v==="weak" || v==="set" || (v==="test" && !!T));
+  if(v==="card"){ buildDeck(false); }
+  refresh(); window.scrollTo(0,0);
+}
+function refresh(){
+  renderHeader(); renderRange();
+  if(cur==="list") renderList();
+  if(cur==="card"){ if(!deck.length || deck.some(d=>!filtered().includes(d)) || deck.length!==filtered().length) buildDeck(false); renderCard(); }
+  if(cur==="test" && !T) renderTestSetup();
+  if(cur==="weak") renderWeak();
+  if(cur==="set") renderSet();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
+refresh();
+
+// ---------- オフライン対応 ----------
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
