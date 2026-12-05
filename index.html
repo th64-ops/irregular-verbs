@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="不規則動詞">
-<title>不規則動詞 101</title>
+<title>不規則動詞 100</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,7 +15,7 @@
 :root{
   --bg:#f4f6fa; --card:#fff; --ink:#1d2433; --sub:#6b7488; --line:#dde2ec;
   --main:#2b5ea7; --main-l:#e6eefb; --ok:#1f8a4c; --ok-l:#e3f5ea; --ng:#c8352f; --ng-l:#fbe7e6;
-  --past:#b0571a; --pp:#6b3fa0;
+  --past:#b0571a; --pp:#6b3fa0; --ing:#167a7a;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
@@ -57,7 +57,8 @@ th:nth-child(1),td.no{width:24px} th:nth-child(2){width:31%}
 td.no{color:var(--sub);font-size:11px;text-align:right;padding-right:5px}
 td.mean{font-size:12px;color:#444;line-height:1.35}
 td.w{font-size:15px;overflow-wrap:anywhere}
-td.w.p{color:var(--past)} td.w.pp{color:var(--pp)}
+td.w.p{color:var(--past)} td.w.pp{color:var(--pp)} td.w.ing{color:var(--ing)}
+table.c5{font-size:13px} table.c5 td.w{font-size:13.5px} table.c5 th:nth-child(2){width:21%} table.c5 td.mean{font-size:11px}
 td.cover{background:#e9edf4;color:transparent!important;border-radius:6px;cursor:pointer;position:relative}
 td.cover::after{content:"タップ";position:absolute;left:0;right:0;text-align:center;color:#a3acbd;font-size:11px;top:50%;transform:translateY(-50%)}
 tr.weak td.no{color:var(--ng);font-weight:bold}
@@ -72,7 +73,9 @@ td.cover .spk{visibility:hidden}
 .flash .mean{font-size:20px;margin:6px 0}
 .flash .base{font-size:34px;font-weight:bold}
 .flash .ans{margin-top:14px;font-size:26px;line-height:1.6}
-.flash .ans .p{color:var(--past)} .flash .ans .pp{color:var(--pp)}
+.flash .ans .p{color:var(--past)} .flash .ans .pp{color:var(--pp)} .flash .ans .ing{color:var(--ing)}
+.flash .ans .ingline{display:block;font-size:24px;margin-top:4px}
+.rule{display:inline-block;font-size:12px;background:#e2f3f3;color:var(--ing);border-radius:6px;padding:1px 7px;margin-top:6px}
 .flash .hint{font-size:12px;color:#a3acbd;margin-top:14px}
 .arrow{color:#c4cad6;margin:0 6px}
 
@@ -81,7 +84,7 @@ td.cover .spk{visibility:hidden}
 .q .base{font-size:30px;font-weight:bold;text-align:center;margin:2px 0 10px}
 .field{margin:10px 0}
 .field label{display:block;font-size:13px;font-weight:bold;margin-bottom:4px}
-.field label.p{color:var(--past)} .field label.pp{color:var(--pp)}
+.field label.p{color:var(--past)} .field label.pp{color:var(--pp)} .field label.ing{color:var(--ing)}
 .field input{width:100%;padding:12px;font-size:22px;border:2px solid var(--line);border-radius:12px;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;background:#fff}
 .field input:focus{outline:none;border-color:var(--main)}
 .field input.ok{border-color:var(--ok);background:var(--ok-l)}
@@ -108,7 +111,7 @@ ol.howto li{margin:4px 0}
 </head>
 <body>
 <header>
-  <h1><span>不規則動詞 101</span><span class="prog" id="hdrProg"></span></h1>
+  <h1><span>不規則動詞 100</span><span class="prog" id="hdrProg"></span></h1>
   <div class="bar"><i id="hdrBar"></i></div>
 </header>
 
@@ -119,12 +122,14 @@ ol.howto li{margin:4px 0}
     <div class="chips" id="rangeChips"></div>
     <div class="row" style="margin-top:8px">
       <span class="small">番号</span>
-      <input type="number" id="from" min="1" max="101" inputmode="numeric">
+      <input type="number" id="from" min="1" max="100" inputmode="numeric">
       <span class="small">〜</span>
-      <input type="number" id="to" min="1" max="101" inputmode="numeric">
+      <input type="number" id="to" min="1" max="100" inputmode="numeric">
     </div>
     <div class="lbl" style="margin-top:10px">変化のかたち</div>
     <div class="chips" id="patChips"></div>
+    <div class="lbl" style="margin-top:10px">現在分詞（ing）のつけ方</div>
+    <div class="chips" id="ingChips"></div>
     <div class="count" id="rangeCount"></div>
   </section>
 
@@ -133,10 +138,12 @@ ol.howto li{margin:4px 0}
     <div class="panel">
       <div class="lbl">かくす（赤シートのように使えます。タップで1つずつ見られます）</div>
       <div class="chips" id="hideChips"></div>
+      <div class="lbl" style="margin-top:8px">現在分詞の列</div>
+      <div class="chips" id="ingColChips"></div>
     </div>
     <div class="panel" style="padding:6px 8px">
-      <table>
-        <thead><tr><th></th><th>意味</th><th>原形</th><th>過去形</th><th>過去分詞</th></tr></thead>
+      <table id="listTable">
+        <thead id="listHead"></thead>
         <tbody id="listBody"></tbody>
       </table>
     </div>
@@ -171,6 +178,8 @@ ol.howto li{margin:4px 0}
         <div class="chips" id="tModeChips"></div>
         <div class="lbl" style="margin-top:10px">問題に出すもの</div>
         <div class="chips" id="tAskChips"></div>
+        <div class="lbl" style="margin-top:10px">答えるもの</div>
+        <div class="chips" id="tWhatChips"></div>
         <div class="lbl" style="margin-top:10px">問題の数</div>
         <div class="chips" id="tNumChips"></div>
       </div>
@@ -216,7 +225,7 @@ ol.howto li{margin:4px 0}
       <div id="statSummary" class="small" style="margin-bottom:8px"></div>
       <button class="btn ng" id="resetAll" style="width:100%">記録をすべて消す</button>
     </div>
-    <p class="small">中2英語プリント「動詞の不規則変化」1〜101。プリントの誤記2か所を直しています（29 forgotten、53 meant）。入力テストでは別のつづり（burned、smelled、gotten/got など）も正解にしています。</p>
+    <p class="small">中2英語プリント「動詞の不規則変化」1〜100（現在分詞つき）。プリントの現在分詞の誤り3か所を直しています（15 coming、17 cutting、37 having）。入力テストでは別のつづり（burned、smelled、gotten/got など）も正解にしています。</p>
   </section>
 </main>
 
@@ -233,7 +242,18 @@ ol.howto li{margin:4px 0}
 <script>
 "use strict";
 // ---------- データ整形 ----------
-const V = VERBS.map(a => ({no:a[0], mean:a[1], b:a[2], p:a[3], pp:a[4], alt:a[5]||{}}));
+const V = VERBS.map(a => ({no:a[0], mean:a[1], b:a[2], p:a[3], pp:a[4], ing:a[5], alt:a[6]||{}}));
+function ingRule(v){
+  const b=v.b, g=v.ing;
+  if(g===b+"ing") return "A";
+  if(/ie$/.test(b) && g===b.slice(0,-2)+"ying") return "D";
+  if(/e$/.test(b) && g===b.slice(0,-1)+"ing") return "B";
+  if(g===b+b.slice(-1)+"ing") return "C";
+  return "A";
+}
+V.forEach(v => v.ir = ingRule(v));
+const ING_LABEL = {A:"そのまま ＋ing", B:"e をとって ＋ing", C:"最後の文字を重ねて ＋ing", D:"ie → y ＋ing"};
+const ING_HINT = {A:"そのまま ing をつける", B:"最後の e をとって ing", C:"最後の1文字を重ねて ing（短く強く読む母音＋子音で終わる）", D:"ie を y にかえて ing"};
 function pat(v){
   if(v.no===1) return "ABC";
   if(v.b===v.p && v.p===v.pp) return "AAA";
@@ -245,11 +265,11 @@ V.forEach(v => v.pat = pat(v));
 const PAT_LABEL = {AAA:"AAA 全部同じ", ABB:"ABB 過去＝過去分詞", ABC:"ABC 全部ちがう", ABA:"ABA 原形＝過去分詞"};
 
 // ---------- 保存 ----------
-const KEY = "irrverb101_v1";
+const KEY = "irrverb100_v2";
 let S = load();
 function load(){
-  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.st) return s; }catch(e){}
-  return {st:{}, set:{range:"all", from:1, to:101, pat:"all", hide:[], cardMode:"base", tMode:"input", tAsk:"base", tNum:10, rate:0.85}};
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.st){ s.set.ing = s.set.ing||"all"; if(s.set.ingCol===undefined) s.set.ingCol=1; s.set.tWhat = s.set.tWhat||"all"; return s; } }catch(e){}
+  return {st:{}, set:{range:"all", from:1, to:100, pat:"all", ing:"all", ingCol:1, tWhat:"all", hide:[], cardMode:"base", tMode:"input", tAsk:"base", tNum:10, rate:0.85}};
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function st(no){ return S.st[no] || (S.st[no] = {c:0, w:0, s:0, f:0, m:0}); }
@@ -257,11 +277,12 @@ function isWeak(no){ const x = S.st[no]; return !!x && ((x.w>0 && x.s<2) || x.f=
 function isMastered(no){ const x = S.st[no]; return !!x && (x.m===1 || x.s>=2) && !isWeak(no); }
 
 // ---------- 範囲 ----------
-const RANGES = [["all","全部",1,101],["r1","1〜25",1,25],["r2","26〜50",26,50],["r3","51〜75",51,75],["r4","76〜101",76,101],["weak","苦手だけ",1,101]];
+const RANGES = [["all","全部",1,100],["r1","1〜25",1,25],["r2","26〜50",26,50],["r3","51〜75",51,75],["r4","76〜100",76,100],["weak","苦手だけ",1,100]];
 function filtered(){
   const s = S.set;
   return V.filter(v => v.no>=s.from && v.no<=s.to
     && (s.pat==="all" || v.pat===s.pat)
+    && (!s.ing || s.ing==="all" || v.ir===s.ing)
     && (s.range!=="weak" || isWeak(v.no)));
 }
 function chips(el, items, cur, onPick){
@@ -281,6 +302,7 @@ function renderRange(){
     const r = RANGES.find(x=>x[0]===val); s.range = val; s.from = r[2]; s.to = r[3]; save(); refresh();
   });
   chips($("patChips"), [["all","すべて"],...Object.entries(PAT_LABEL)], s.pat, val => { s.pat = val; save(); refresh(); });
+  chips($("ingChips"), [["all","すべて"],...Object.entries(ING_LABEL)], s.ing||"all", val => { s.ing = val; save(); refresh(); });
   $("from").value = s.from; $("to").value = s.to;
   const n = filtered().length;
   $("rangeCount").textContent = n + " 語" + (n===0 ? "（この範囲にはありません）" : "");
@@ -288,7 +310,7 @@ function renderRange(){
 function onNum(){
   let f = parseInt($("from").value,10), t = parseInt($("to").value,10);
   if(isNaN(f)||isNaN(t)) return;
-  f = Math.max(1,Math.min(101,f)); t = Math.max(1,Math.min(101,t)); if(f>t) [f,t]=[t,f];
+  f = Math.max(1,Math.min(100,f)); t = Math.max(1,Math.min(100,t)); if(f>t) [f,t]=[t,f];
   S.set.from = f; S.set.to = t; S.set.range = (RANGES.find(r=>r[2]===f&&r[3]===t&&r[0]!=="weak")||["custom"])[0];
   save(); refresh();
 }
@@ -304,7 +326,7 @@ if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = 
 function speak(v){
   if(!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance([v.b, v.p.replace("/"," , "), v.pp].join(" ,  "));
+  const u = new SpeechSynthesisUtterance([v.b, v.p.replace("/"," , "), v.pp, v.ing].join(" ,  "));
   u.lang = "en-US"; if(enVoice) u.voice = enVoice; u.rate = S.set.rate || 0.85;
   speechSynthesis.speak(u);
 }
@@ -312,16 +334,20 @@ function speak(v){
 // ---------- ヘッダー ----------
 function renderHeader(){
   const m = V.filter(v=>isMastered(v.no)).length;
-  $("hdrProg").textContent = "覚えた " + m + " / 101";
-  $("hdrBar").style.width = (m/101*100) + "%";
+  $("hdrProg").textContent = "覚えた " + m + " / 100";
+  $("hdrBar").style.width = (m/100*100) + "%";
 }
 
 // ---------- 一覧 ----------
-const HIDE = [["mean","意味"],["b","原形"],["p","過去形"],["pp","過去分詞"]];
+const HIDE = [["mean","意味"],["b","原形"],["p","過去形"],["pp","過去分詞"],["ing","現在分詞"]];
 function renderList(){
   chips($("hideChips"), HIDE, S.set.hide, val => {
     const h = S.set.hide; const i = h.indexOf(val); if(i>=0) h.splice(i,1); else h.push(val); save(); renderList();
   });
+  chips($("ingColChips"), [[1,"出す"],[0,"出さない"]], S.set.ingCol, val => { S.set.ingCol = val; save(); renderList(); });
+  const showIng = S.set.ingCol!==0;
+  $("listTable").className = showIng ? "c5" : "";
+  $("listHead").innerHTML = "<tr><th></th><th>意味</th><th>原形</th><th>過去形</th><th>過去分詞</th>" + (showIng ? "<th>現在分詞</th>" : "") + "</tr>";
   const body = $("listBody"); body.innerHTML = "";
   filtered().forEach(v => {
     const tr = document.createElement("tr");
@@ -340,6 +366,7 @@ function renderList(){
     tr.appendChild(tb);
     tr.appendChild(cell("p","w p en",v.p));
     const tpp = cell("pp","w pp en",v.pp); tr.appendChild(tpp);
+    if(showIng) tr.appendChild(cell("ing","w ing en",v.ing));
     tb.appendChild(sp);
     body.appendChild(tr);
   });
@@ -368,8 +395,8 @@ function renderCard(){
     (showMean ? '<div class="mean">' + v.mean + '</div>' : '') +
     (showBase ? '<div class="base en">' + v.b + '</div>' : '') +
     (flipped
-      ? '<div class="ans en"><span class="p">' + v.p + '</span><span class="arrow">→</span><span class="pp">' + v.pp + '</span></div><div class="small">' + PAT_LABEL[v.pat] + '</div>'
-      : '<div class="hint">過去形・過去分詞を言ってから、タップ</div>');
+      ? '<div class="ans en"><span class="p">' + v.p + '</span><span class="arrow">→</span><span class="pp">' + v.pp + '</span><span class="ingline ing">' + v.ing + '</span></div><div class="small">' + PAT_LABEL[v.pat] + '</div><div class="rule">ing：' + ING_HINT[v.ir] + '</div>'
+      : '<div class="hint">過去形・過去分詞・現在分詞を言ってから、タップ</div>');
   f.onclick = () => { flipped = !flipped; renderCard(); if(flipped) speak(v); };
 }
 $("cardOk").onclick = () => { if(di<deck.length){ const x = st(deck[di].no); x.m = 1; x.f = 0; if(x.w>0 && x.s<2) x.s = 2; save(); di++; flipped=false; renderCard(); renderHeader(); } };
@@ -381,7 +408,7 @@ $("cardShuffle").onclick = () => { buildDeck(true); renderCard(); };
 // ---------- テスト ----------
 const norm = s => s.toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g," ").trim();
 function okSet(v, key){
-  const base = key==="p" ? v.p : key==="pp" ? v.pp : v.b;
+  const base = key==="p" ? v.p : key==="pp" ? v.pp : key==="ing" ? v.ing : v.b;
   const list = [base, ...((v.alt||{})[key]||[])];
   return list.map(norm);
 }
@@ -403,6 +430,18 @@ function distractors(v, key){
   }
   return [...out].slice(0,3);
 }
+function ingDistractors(v){
+  const b = v.b, last = b.slice(-1), out = new Set();
+  const cand = [b+"ing", b.replace(/e$/,"")+"ing", b+last+"ing", b.slice(0,-1)+"ying", /e$/.test(b) ? b.slice(0,-1)+last+"ing" : b+"eing"];
+  if(/[^aeiou][aeiou][^aeiouwxy]$/.test(b)) cand.push(b+"ing");
+  shuffleArr(cand).forEach(c => { if(c!==v.ing && !/iing$/.test(c)) out.add(c); });
+  const extra = [b+last+last+"ing", b+"ying", b.replace(/e$/,"")+"eing"];
+  extra.forEach(c => { if(out.size<3 && c!==v.ing) out.add(c); });
+  return [...out].slice(0,3);
+}
+const LAB = {b:"原形", p:"過去形", pp:"過去分詞", ing:"現在分詞"};
+const ans = (v,k) => k==="b"?v.b:k==="p"?v.p:k==="pp"?v.pp:v.ing;
+function askKeys(){ return S.set.tWhat==="pp3" ? ["p","pp"] : S.set.tWhat==="ing" ? ["ing"] : ["p","pp","ing"]; }
 let T = null;
 function renderTestSetup(){
   chips($("tModeChips"), [["input","入力して答える"],["choice","4択"]], S.set.tMode, val => { S.set.tMode = val; save(); renderTestSetup(); });
@@ -410,6 +449,7 @@ function renderTestSetup(){
   if(S.set.tMode==="choice" && S.set.tAsk==="mean"){ S.set.tAsk="base"; save(); return renderTestSetup(); }
   $("tAskChips").children[1].disabled = S.set.tMode==="choice";
   $("tAskChips").children[1].style.opacity = S.set.tMode==="choice" ? .4 : 1;
+  chips($("tWhatChips"), [["all","過去形・過去分詞・現在分詞"],["pp3","過去形・過去分詞"],["ing","現在分詞だけ"]], S.set.tWhat, val => { S.set.tWhat = val; save(); renderTestSetup(); });
   chips($("tNumChips"), [[10,"10問"],[20,"20問"],[0,"範囲すべて"]], S.set.tNum, val => { S.set.tNum = val; save(); renderTestSetup(); });
   $("tStart").disabled = filtered().length===0;
 }
@@ -436,10 +476,11 @@ function renderQ(){
   if(S.set.tMode==="input"){
     const f = (k,lab,cls) => '<div class="field"><label class="'+cls+'">'+lab+'</label><input id="in_'+k+'" class="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><div class="fix" id="fx_'+k+'"></div></div>';
     if(askMean) html += f("b","原形","");
-    html += f("p","過去形","p") + f("pp","過去分詞","pp") + '</div>';
+    askKeys().forEach(k => html += f(k, LAB[k], k));
+    html += '</div>';
     html += '<div class="judge" id="judge"></div><div class="row"><button class="btn sub" id="tGive">わからない</button><button class="btn" id="tGo">答え合わせ</button></div>';
     box.innerHTML = html;
-    const keys = askMean ? ["b","p","pp"] : ["p","pp"];
+    const keys = (askMean ? ["b"] : []).concat(askKeys());
     keys.forEach((k,idx) => {
       const el = $("in_"+k);
       el.addEventListener("keydown", e => {
@@ -454,33 +495,35 @@ function renderQ(){
       keys.forEach(k => {
         const el = $("in_"+k), ok = !give && okSet(v,k).includes(norm(el.value));
         el.classList.add(ok?"ok":"ng"); el.readOnly = true;
-        if(!ok){ all = false; $("fx_"+k).textContent = "正しくは " + (k==="b"?v.b:k==="p"?v.p:v.pp); }
+        if(!ok){ all = false; $("fx_"+k).textContent = "正しくは " + ans(v,k) + (k==="ing" ? "（" + ING_HINT[v.ir] + "）" : ""); }
       });
       finish(v, all);
     };
     $("tGo").onclick = () => check(false);
     $("tGive").onclick = () => { if(!T.answered) check(true); else next(); };
   } else {
-    const opt = (k) => shuffleArr([ (k==="p"?v.p:v.pp), ...distractors(v,k) ]);
-    const op = opt("p"), opp = opt("pp");
-    html += '<div class="field"><label class="p">過去形は？</label><div class="choices" id="ch_p">' + op.map(o=>'<button class="choice en" data-v="'+o+'">'+o+'</button>').join("") + '</div></div>';
-    html += '<div class="field"><label class="pp">過去分詞は？</label><div class="choices" id="ch_pp">' + opp.map(o=>'<button class="choice en" data-v="'+o+'">'+o+'</button>').join("") + '</div></div></div>';
+    const ks = askKeys();
+    const opt = (k) => shuffleArr([ ans(v,k), ...(k==="ing" ? ingDistractors(v) : distractors(v,k)) ]);
+    ks.forEach(k => {
+      html += '<div class="field"><label class="'+k+'">'+LAB[k]+'は？</label><div class="choices" id="ch_'+k+'">' + opt(k).map(o=>'<button class="choice en" data-v="'+o+'">'+o+'</button>').join("") + '</div></div>';
+    });
+    html += '</div>';
     html += '<div class="judge" id="judge"></div><div class="row"><button class="btn" id="tGo" disabled>答え合わせ</button></div>';
     box.innerHTML = html;
-    const pick = {p:null, pp:null};
-    ["p","pp"].forEach(k => {
+    const pick = {};
+    ks.forEach(k => {
       $("ch_"+k).querySelectorAll(".choice").forEach(b => b.onclick = () => {
         if(T.answered) return;
         $("ch_"+k).querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));
         b.classList.add("sel"); pick[k] = b.dataset.v;
-        $("tGo").disabled = !(pick.p && pick.pp);
+        $("tGo").disabled = !ks.every(x => pick[x]);
       });
     });
     $("tGo").onclick = () => {
       if(T.answered){ next(); return; }
       T.answered = true; let all = true;
-      ["p","pp"].forEach(k => {
-        const right = k==="p"?v.p:v.pp;
+      ks.forEach(k => {
+        const right = ans(v,k);
         $("ch_"+k).querySelectorAll(".choice").forEach(b => {
           if(b.dataset.v===right) b.classList.add("ok");
           else if(b.dataset.v===pick[k]) b.classList.add("ng");
@@ -496,19 +539,20 @@ function finish(v, ok){
   record(v, ok);
   if(ok) T.right++; else T.wrong.push(v);
   const j = $("judge"); j.className = "judge " + (ok?"ok":"ng");
-  j.innerHTML = (ok ? "⭕ 正解！" : "❌ ざんねん") + '<div class="en" style="font-size:17px;color:#1d2433;font-weight:normal;margin-top:4px">' + v.b + ' – <span style="color:var(--past)">' + v.p + '</span> – <span style="color:var(--pp)">' + v.pp + '</span></div>';
+  j.innerHTML = (ok ? "⭕ 正解！" : "❌ ざんねん") + '<div class="en" style="font-size:17px;color:#1d2433;font-weight:normal;margin-top:4px">' + forms(v) + '</div>' + (askKeys().includes("ing") ? '<div class="rule">ing：' + ING_HINT[v.ir] + '</div>' : '');
   speak(v);
   const go = $("tGo"); go.disabled = false; go.textContent = T.i+1<T.q.length ? "次へ →" : "結果を見る";
   const give = $("tGive"); if(give) give.classList.add("hidden");
   go.focus({preventScroll:true});
 }
+function forms(v){ return v.b + ' – <span style="color:var(--past)">' + v.p + '</span> – <span style="color:var(--pp)">' + v.pp + '</span> – <span style="color:var(--ing)">' + v.ing + '</span>'; }
 function next(){ T.i++; if(T.i>=T.q.length) showResult(); else renderQ(); }
 function showResult(){
   const box = $("testRun"), n = T.q.length, pct = Math.round(T.right/n*100);
   const msg = pct===100 ? "全問正解！すごい！🎉" : pct>=80 ? "よくできました！" : pct>=50 ? "あと少し！まちがえた所をもう一度。" : "まちがえた所をカードで見直そう。";
   box.innerHTML = '<div class="panel"><div class="score">' + T.right + ' / ' + n + '</div><p style="text-align:center;margin:4px 0 0">' + msg + '</p></div>' +
     (T.wrong.length ? '<div class="panel"><div class="lbl">まちがえた動詞</div><div class="list-mini en">' +
-      T.wrong.map(v => '<div><span class="small">' + v.no + '</span> ' + v.b + ' – <span style="color:var(--past)">' + v.p + '</span> – <span style="color:var(--pp)">' + v.pp + '</span> <span class="small">' + v.mean + '</span></div>').join("") + '</div></div>' : '') +
+      T.wrong.map(v => '<div><span class="small">' + v.no + '</span> ' + forms(v) + ' <span class="small">' + v.mean + '</span></div>').join("") + '</div></div>' : '') +
     '<div class="row">' + (T.wrong.length ? '<button class="btn ng" id="tRetry">まちがえたのをもう一度</button>' : '') + '<button class="btn sub" id="tBack">もどる</button></div>';
   const wrong = T.wrong.slice();
   if($("tRetry")) $("tRetry").onclick = () => startTest(wrong);
@@ -525,12 +569,12 @@ $("tStart").onclick = () => startTest();
 function renderWeak(){
   const w = V.filter(v=>isWeak(v.no)).sort((a,b)=>st(b.no).w-st(a.no).w);
   $("weakList").innerHTML = w.length
-    ? '<div class="list-mini en">' + w.map(v => '<div><span class="small">' + v.no + '</span> ' + v.b + ' – <span style="color:var(--past)">' + v.p + '</span> – <span style="color:var(--pp)">' + v.pp + '</span> <span class="small">' + v.mean + (st(v.no).w ? '・×' + st(v.no).w : '') + '</span></div>').join("") + '</div>'
+    ? '<div class="list-mini en">' + w.map(v => '<div><span class="small">' + v.no + '</span> ' + forms(v) + ' <span class="small">' + v.mean + (st(v.no).w ? '・×' + st(v.no).w : '') + '</span></div>').join("") + '</div>'
     : '<p class="small">まだありません。テストやカードで「まだ」にした動詞がここに集まります。</p>';
   $("weakTest").disabled = $("weakCard").disabled = !w.length;
 }
-$("weakTest").onclick = () => { S.set.range="weak"; S.set.from=1; S.set.to=101; S.set.pat="all"; save(); go("test"); startTest(); };
-$("weakCard").onclick = () => { S.set.range="weak"; S.set.from=1; S.set.to=101; S.set.pat="all"; save(); go("card"); };
+$("weakTest").onclick = () => { S.set.range="weak"; S.set.from=1; S.set.to=100; S.set.pat="all"; S.set.ing="all"; save(); go("test"); startTest(); };
+$("weakCard").onclick = () => { S.set.range="weak"; S.set.from=1; S.set.to=100; S.set.pat="all"; S.set.ing="all"; save(); go("card"); };
 
 // ---------- 設定・QR ----------
 function appUrl(){ return location.href.split("#")[0].split("?")[0].replace(/index\.html$/,""); }
