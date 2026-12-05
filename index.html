@@ -107,13 +107,27 @@ td.cover .spk{visibility:hidden}
 .url{word-break:break-all;font-size:12px;text-align:center;color:var(--sub)}
 ol.howto{padding-left:20px;margin:6px 0;font-size:14px}
 ol.howto li{margin:4px 0}
+/* ごほうびチョコ */
+.choco{display:flex;align-items:center;justify-content:space-between;margin-top:7px;font-size:12px}
+.choco .slots{display:flex;gap:3px;background:rgba(255,255,255,.92);border-radius:10px;padding:2px 6px}
+.choco svg{width:26px;height:20px}
+svg.off{opacity:.22;filter:grayscale(1)}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(20,30,50,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{background:#fff;border-radius:20px;padding:22px 18px;text-align:center;max-width:340px;width:100%}
+.modal .big{display:flex;justify-content:center;gap:6px;margin:12px 0}
+.modal .big svg{width:62px;height:48px}
+.modal h2{margin:0;font-size:22px;color:#b0182b}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.pop{animation:pop .6s ease-out}
 </style>
 </head>
 <body>
 <header>
   <h1><span>不規則動詞 100</span><span class="prog" id="hdrProg"></span></h1>
   <div class="bar"><i id="hdrBar"></i></div>
+  <div class="choco" id="choco"></div>
 </header>
+<div class="modal hidden" id="chocoModal"><div class="box" id="chocoBox"></div></div>
 
 <main>
   <!-- 範囲（共通） -->
@@ -615,6 +629,49 @@ function refresh(){
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
 refresh();
+
+// ---------- ごほうびチョコ（7日連続で1個、4個で知らせて0に） ----------
+const CKEY = "irrverb_choco_v1";
+function choc(on, cls){
+  return '<svg viewBox="0 0 52 40" class="'+(on?'':'off')+' '+(cls||'')+'" aria-hidden="true">' +
+    '<path d="M2 12 L13 17 L13 23 L2 28 L6 20 Z" fill="#c8102e"/><path d="M50 12 L39 17 L39 23 L50 28 L46 20 Z" fill="#c8102e"/>' +
+    '<circle cx="26" cy="20" r="15" fill="#c8102e"/><path d="M15 12 Q26 5 37 12" stroke="#e8b14a" stroke-width="2.2" fill="none"/>' +
+    '<path d="M15 28 Q26 35 37 28" stroke="#e8b14a" stroke-width="2.2" fill="none"/><ellipse cx="20" cy="14" rx="4.5" ry="2.6" fill="#fff" opacity=".45"/></svg>';
+}
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function loadC(){ try{ const c = JSON.parse(localStorage.getItem(CKEY)); if(c && typeof c.streak==="number") return c; }catch(e){} return {last:"", streak:0, choco:0}; }
+let C = loadC();
+function saveC(){ try{ localStorage.setItem(CKEY, JSON.stringify(C)); }catch(e){} }
+function checkDay(){
+  const today = ymd(new Date());
+  if(C.last===today){ renderChoco(); if(C.choco>=4 && $("chocoModal").classList.contains("hidden")) showChoco(); return; }
+  const y = new Date(); y.setDate(y.getDate()-1);
+  C.streak = (C.last===ymd(y)) ? C.streak+1 : 1;
+  C.last = today;
+  let got = false;
+  if(C.streak % 7 === 0){ C.choco++; got = true; }
+  saveC(); renderChoco();
+  if(got || C.choco>=4) showChoco();
+}
+function renderChoco(){
+  const rest = 7 - (C.streak % 7);
+  let slots = ""; for(let i=0;i<4;i++) slots += choc(i<C.choco);
+  $("choco").innerHTML = '<span>🔥 ' + C.streak + '日連続・あと' + rest + '日で 1個</span><span class="slots">' + slots + '</span>';
+}
+function showChoco(){
+  const full = C.choco>=4;
+  let big = ""; for(let i=0;i<4;i++) big += choc(i<C.choco, i===C.choco-1 ? "pop" : "");
+  $("chocoBox").innerHTML = full
+    ? '<h2>🎉 チョコが4個たまった！</h2><div class="big">'+big+'</div><p>28日間、毎日がんばりました！<br>おうちの人にこの画面を見せて、チョコ4個をもらおう。</p><button class="btn" id="chocoOk" style="width:100%">もらった！（0個にもどす）</button>'
+    : '<h2>7日連続！チョコ1個ゲット</h2><div class="big">'+big+'</div><p>いま ' + C.choco + ' 個。4個たまったら、おうちの人からもらえます。</p><button class="btn" id="chocoOk" style="width:100%">OK</button>';
+  $("chocoModal").classList.remove("hidden");
+  $("chocoOk").onclick = () => {
+    if(full){ C.choco = 0; saveC(); renderChoco(); }
+    $("chocoModal").classList.add("hidden");
+  };
+}
+checkDay();
+document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible") checkDay(); });
 
 // ---------- オフライン対応 ----------
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
